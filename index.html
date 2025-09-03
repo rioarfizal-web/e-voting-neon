@@ -1,0 +1,2053 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Voting OSIS - Netlify + Neon</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --success-color: #4cc9f0;
+            --warning-color: #f72585;
+            --danger-color: #b5179e;
+            --light-bg: #f8f9fa;
+            --dark-text: #2b2d42;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--dark-text);
+        }
+        
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .login-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            animation: slideUp 0.5s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .login-header h2 {
+            color: var(--primary-color);
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .form-control {
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            padding: 12px 15px;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(67, 97, 238, 0.25);
+        }
+        
+        .btn-login {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(67, 97, 238, 0.3);
+        }
+        
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 15px 0;
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            color: var(--primary-color) !important;
+            font-size: 1.5rem;
+        }
+        
+        .sidebar {
+            background: white;
+            min-height: calc(100vh - 76px);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            padding: 20px 0;
+        }
+        
+        .sidebar .nav-link {
+            color: var(--dark-text);
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin: 5px 15px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+        }
+        
+        .sidebar .nav-link:hover {
+            background-color: var(--light-bg);
+            transform: translateX(5px);
+        }
+        
+        .sidebar .nav-link.active {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+        
+        .sidebar .nav-link i {
+            margin-right: 10px;
+            width: 20px;
+        }
+        
+        .main-content {
+            padding: 30px;
+            background: var(--light-bg);
+            min-height: calc(100vh - 76px);
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            border: none;
+            height: 100%;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+        
+        .stat-icon.candidates {
+            background-color: rgba(67, 97, 238, 0.1);
+            color: var(--primary-color);
+        }
+        
+        .stat-icon.voters {
+            background-color: rgba(76, 201, 240, 0.1);
+            color: var(--success-color);
+        }
+        
+        .stat-icon.votes {
+            background-color: rgba(247, 37, 133, 0.1);
+            color: var(--warning-color);
+        }
+        
+        .stat-icon.time {
+            background-color: rgba(181, 23, 158, 0.1);
+            color: var(--danger-color);
+        }
+        
+        .candidate-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+        
+        .candidate-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        
+        .candidate-photo {
+            height: 200px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 48px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .candidate-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .candidate-info {
+            padding: 20px;
+        }
+        
+        .candidate-votes {
+            background: var(--light-bg);
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .vote-progress {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .vote-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--success-color));
+            transition: width 0.5s ease;
+        }
+        
+        .voting-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .candidate-option {
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .candidate-option:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.2);
+        }
+        
+        .candidate-option.selected {
+            border-color: var(--primary-color);
+            background: rgba(67, 97, 238, 0.05);
+        }
+        
+        .candidate-option.selected::before {
+            content: '\f058';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary-color);
+            font-size: 24px;
+        }
+        
+        .btn-vote {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 10px;
+            padding: 15px 40px;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+        
+        .btn-vote:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(67, 97, 238, 0.3);
+        }
+        
+        .btn-vote:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .results-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin: 30px 0;
+        }
+        
+        .countdown-timer {
+            background: linear-gradient(135deg, var(--warning-color), var(--danger-color));
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .countdown-timer h3 {
+            margin: 0;
+            font-size: 2rem;
+        }
+        
+        .table-custom {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+        
+        .table-custom thead {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+        
+        .modal-content {
+            border-radius: 15px;
+            border: none;
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 15px 15px 0 0;
+        }
+        
+        .file-upload {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+            width: 100%;
+        }
+        
+        .file-upload input[type=file] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        
+        .file-upload-label {
+            display: block;
+            padding: 10px 15px;
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .file-upload:hover .file-upload-label {
+            background: #e9ecef;
+            border-color: var(--primary-color);
+        }
+        
+        .candidate-photo-preview {
+            width: 100%;
+            height: 150px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+        
+        .candidate-photo-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        .admin-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+        
+        .admin-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+        
+        .admin-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .admin-avatar {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            margin-right: 20px;
+        }
+        
+        .connection-status {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            z-index: 1000;
+            transition: all 0.3s;
+        }
+        
+        .connection-status.connected {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .connection-status.disconnected {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: -250px;
+                width: 250px;
+                z-index: 1000;
+                height: 100vh;
+                top: 76px;
+            }
+            .sidebar.show {
+                left: 0;
+            }
+            .main-content {
+                padding: 20px;
+            }
+            .stat-card {
+                margin-bottom: 20px;
+            }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .success-animation {
+            animation: successPulse 0.6s ease-out;
+        }
+        
+        @keyframes successPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Connection Status -->
+    <div id="connectionStatus" class="connection-status disconnected">
+        <i class="fas fa-wifi me-2"></i>Menghubungkan ke server...
+    </div>
+
+    <!-- Loading Spinner -->
+    <div class="loading-spinner" id="loadingSpinner">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+    
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <i class="fas fa-vote-yea" style="font-size: 80px; color: var(--primary-color);"></i>
+                <h2>E-Voting OSIS</h2>
+                <p class="text-muted">Pemilihan Ketua & Wakil Ketua OSIS 2024</p>
+            </div>
+            <form id="loginForm">
+                <div class="mb-3">
+                    <label class="form-label">Username/NIS</label>
+                    <input type="text" class="form-control" id="loginUsername" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-login">
+                    <i class="fas fa-sign-in-alt me-2"></i>Masuk
+                </button>
+            </form>
+            <div class="text-center mt-3">
+                <small class="text-muted">Admin: admin/admin | Siswa: 12345/12345</small>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main App -->
+    <div id="mainApp" style="display: none;">
+        <!-- Navbar -->
+        <nav class="navbar navbar-expand-lg navbar-light">
+            <div class="container-fluid">
+                <button class="btn btn-link d-lg-none" id="sidebarToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <a class="navbar-brand" href="#">
+                    <i class="fas fa-vote-yea me-2"></i>E-Voting OSIS
+                </a>
+                <div class="ms-auto">
+                    <div class="dropdown">
+                        <button class="btn btn-link dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle me-2"></i>
+                            <span id="currentUser">User</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#" onclick="showProfile()">
+                                <i class="fas fa-user me-2"></i>Profil
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" onclick="logout()">
+                                <i class="fas fa-sign-out-alt me-2"></i>Keluar
+                            </a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </nav>
+        <div class="container-fluid">
+            <div class="row">
+                <!-- Sidebar -->
+                <div class="col-lg-2 col-md-3 sidebar" id="sidebar">
+                    <nav class="nav flex-column">
+                        <a class="nav-link active" href="#" data-page="dashboard">
+                            <i class="fas fa-tachometer-alt"></i>Dashboard
+                        </a>
+                        <a class="nav-link admin-only" href="#" data-page="candidates">
+                            <i class="fas fa-users"></i>Kandidat
+                        </a>
+                        <a class="nav-link admin-only" href="#" data-page="voters">
+                            <i class="fas fa-user-graduate"></i>Pemilih
+                        </a>
+                        <a class="nav-link admin-only" href="#" data-page="admins">
+                            <i class="fas fa-user-shield"></i>Admin
+                        </a>
+                        <a class="nav-link" href="#" data-page="voting">
+                            <i class="fas fa-vote-yea"></i>Voting
+                        </a>
+                        <a class="nav-link" href="#" data-page="results">
+                            <i class="fas fa-chart-bar"></i>Hasil
+                        </a>
+                        <a class="nav-link admin-only" href="#" data-page="settings">
+                            <i class="fas fa-cog"></i>Pengaturan
+                        </a>
+                    </nav>
+                </div>
+                <!-- Main Content -->
+                <div class="col-lg-10 col-md-9 main-content">
+                    <!-- Dashboard Page -->
+                    <div id="dashboard-page" class="page-content">
+                        <h2 class="mb-4">Dashboard Pemilihan OSIS</h2>
+                        
+                        <!-- Countdown Timer -->
+                        <div class="countdown-timer">
+                            <h3 id="countdown">--:--:--</h3>
+                            <p>Waktu Tersisa</p>
+                        </div>
+                        
+                        <!-- Statistics Cards -->
+                        <div class="row mb-4">
+                            <div class="col-md-3 mb-3">
+                                <div class="stat-card">
+                                    <div class="stat-icon candidates">
+                                        <i class="fas fa-users"></i>
+                                    </div>
+                                    <h3 class="mb-1" id="totalCandidates">0</h3>
+                                    <p class="text-muted mb-0">Total Kandidat</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="stat-card">
+                                    <div class="stat-icon voters">
+                                        <i class="fas fa-user-graduate"></i>
+                                    </div>
+                                    <h3 class="mb-1" id="totalVoters">0</h3>
+                                    <p class="text-muted mb-0">Total Pemilih</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="stat-card">
+                                    <div class="stat-icon votes">
+                                        <i class="fas fa-vote-yea"></i>
+                                    </div>
+                                    <h3 class="mb-1" id="totalVotes">0</h3>
+                                    <p class="text-muted mb-0">Total Suara</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="stat-card">
+                                    <div class="stat-icon time">
+                                        <i class="fas fa-percentage"></i>
+                                    </div>
+                                    <h3 class="mb-1" id="votingPercentage">0%</h3>
+                                    <p class="text-muted mb-0">Partisipasi</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Recent Votes -->
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="results-container">
+                                    <h5 class="mb-4">Perolehan Suara Sementara</h5>
+                                    <div class="chart-container">
+                                        <canvas id="resultsChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="results-container">
+                                    <h5 class="mb-4">Aktivitas Terkini</h5>
+                                    <div id="recentActivities" style="max-height: 300px; overflow-y: auto;">
+                                        <!-- Activities will be loaded here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Candidates Page -->
+                    <div id="candidates-page" class="page-content" style="display: none;">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h2>Data Kandidat</h2>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCandidateModal">
+                                <i class="fas fa-plus me-2"></i>Tambah Kandidat
+                            </button>
+                        </div>
+                        <div class="row" id="candidatesGrid">
+                            <!-- Candidates will be loaded here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Voters Page -->
+                    <div id="voters-page" class="page-content" style="display: none;">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h2>Data Pemilih</h2>
+                            <div>
+                                <button class="btn btn-outline-success me-2" onclick="downloadVoterTemplate()">
+                                    <i class="fas fa-download me-2"></i>Template Excel
+                                </button>
+                                <button class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#importVotersModal">
+                                    <i class="fas fa-file-excel me-2"></i>Import Excel
+                                </button>
+                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addVoterModal">
+                                    <i class="fas fa-plus me-2"></i>Tambah Pemilih
+                                </button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-custom">
+                                <thead>
+                                    <tr>
+                                        <th>NIS</th>
+                                        <th>Nama</th>
+                                        <th>Kelas</th>
+                                        <th>Status Voting</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="votersTable">
+                                    <!-- Voters will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Admins Page -->
+                    <div id="admins-page" class="page-content" style="display: none;">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h2>Data Administrator</h2>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addAdminModal">
+                                <i class="fas fa-plus me-2"></i>Tambah Admin
+                            </button>
+                        </div>
+                        <div class="row" id="adminsGrid">
+                            <!-- Admins will be loaded here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Voting Page -->
+                    <div id="voting-page" class="page-content" style="display: none;">
+                        <div class="voting-card">
+                            <h3 class="text-center mb-4">Pilih Kandidat Pilihan Anda</h3>
+                            <p class="text-center text-muted mb-4">Pilih salah satu pasangan calon Ketua dan Wakil Ketua OSIS</p>
+                            
+                            <div id="candidatesList">
+                                <!-- Candidates list will be loaded here -->
+                            </div>
+                            
+                            <button class="btn btn-vote" id="submitVoteBtn" onclick="submitVote()" disabled>
+                                <i class="fas fa-paper-plane me-2"></i>Kirim Suara
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Results Page -->
+                    <div id="results-page" class="page-content" style="display: none;">
+                        <h2 class="mb-4">Hasil Pemilihan OSIS</h2>
+                        
+                        <div class="results-container">
+                            <div class="row mb-4">
+                                <div class="col-md-4 text-center">
+                                    <h3 class="text-primary" id="resultsTotalVotes">0</h3>
+                                    <p class="text-muted">Total Suara</p>
+                                </div>
+                                <div class="col-md-4 text-center">
+                                    <h3 class="text-success" id="resultsTotalVoters">0</h3>
+                                    <p class="text-muted">Total Pemilih</p>
+                                </div>
+                                <div class="col-md-4 text-center">
+                                    <h3 class="text-warning" id="resultsParticipation">0%</h3>
+                                    <p class="text-muted">Partisipasi</p>
+                                </div>
+                            </div>
+                            
+                            <div class="chart-container">
+                                <canvas id="finalResultsChart"></canvas>
+                            </div>
+                            
+                            <div class="row mt-4" id="candidatesResults">
+                                <!-- Detailed results will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Settings Page -->
+                    <div id="settings-page" class="page-content" style="display: none;">
+                        <h2 class="mb-4">Pengaturan Sistem</h2>
+                        
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="results-container">
+                                    <h5 class="mb-4">Konfigurasi Pemilihan</h5>
+                                    <form id="settingsForm">
+                                        <div class="mb-3">
+                                            <label class="form-label">Judul Pemilihan</label>
+                                            <input type="text" class="form-control" id="electionTitle" value="Pemilihan Ketua & Wakil Ketua OSIS 2024">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Waktu Mulai</label>
+                                            <input type="datetime-local" class="form-control" id="startTime">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Waktu Selesai</label>
+                                            <input type="datetime-local" class="form-control" id="endTime">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Status Pemilihan</label>
+                                            <select class="form-select" id="electionStatus">
+                                                <option value="preparation">Persiapan</option>
+                                                <option value="active">Aktif</option>
+                                                <option value="finished">Selesai</option>
+                                            </select>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-save me-2"></i>Simpan Pengaturan
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="results-container">
+                                    <h5 class="mb-4">Aksi Cepat</h5>
+                                    <button class="btn btn-outline-primary w-100 mb-3" onclick="resetVotes()">
+                                        <i class="fas fa-redo me-2"></i>Reset Suara
+                                    </button>
+                                    <button class="btn btn-outline-success w-100 mb-3" onclick="exportResults()">
+                                        <i class="fas fa-download me-2"></i>Export Hasil
+                                    </button>
+                                    <button class="btn btn-outline-danger w-100" onclick="resetAllData()">
+                                        <i class="fas fa-trash me-2"></i>Reset Semua Data
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modals -->
+    <!-- Add Candidate Modal -->
+    <div class="modal fade" id="addCandidateModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Tambah Kandidat</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addCandidateForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="mb-3">Calon Ketua OSIS</h6>
+                                <div class="mb-3">
+                                    <label class="form-label">Nama Lengkap</label>
+                                    <input type="text" class="form-control" id="ketuaName" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Kelas</label>
+                                    <input type="text" class="form-control" id="ketuaClass" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="mb-3">Calon Wakil Ketua OSIS</h6>
+                                <div class="mb-3">
+                                    <label class="form-label">Nama Lengkap</label>
+                                    <input type="text" class="form-control" id="wakilName" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Kelas</label>
+                                    <input type="text" class="form-control" id="wakilClass" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Nomor Urut</label>
+                            <input type="number" class="form-control" id="candidateNumber" required min="1">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Visi</label>
+                            <textarea class="form-control" id="candidateVision" rows="3" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Misi</label>
+                            <textarea class="form-control" id="candidateMission" rows="3" required></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary" onclick="addCandidate()">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Voter Modal -->
+    <div class="modal fade" id="addVoterModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Tambah Pemilih</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addVoterForm">
+                        <div class="mb-3">
+                            <label class="form-label">NIS</label>
+                            <input type="text" class="form-control" id="voterNis" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Nama Lengkap</label>
+                            <input type="text" class="form-control" id="voterName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Kelas</label>
+                            <input type="text" class="form-control" id="voterClass" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" id="voterPassword" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary" onclick="addVoter()">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Admin Modal -->
+    <div class="modal fade" id="addAdminModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Tambah Administrator</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addAdminForm">
+                        <div class="mb-3">
+                            <label class="form-label">Username</label>
+                            <input type="text" class="form-control" id="adminUsername" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" id="adminPassword" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Nama Lengkap</label>
+                            <input type="text" class="form-control" id="adminName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Jabatan</label>
+                            <input type="text" class="form-control" id="adminPosition" placeholder="Guru BK, Waka Kesiswaan, etc." required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary" onclick="addAdmin()">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Import Voters Modal -->
+    <div class="modal fade" id="importVotersModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Import Data Pemilih</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Pilih File Excel</label>
+                        <div class="file-upload">
+                            <input type="file" id="votersExcelFile" accept=".xlsx, .xls">
+                            <label for="votersExcelFile" class="file-upload-label">
+                                <i class="fas fa-file-excel me-2"></i>Pilih File Excel
+                            </label>
+                        </div>
+                        <small class="text-muted">Pastikan file Excel memiliki format: NIS, Nama, Kelas, Password</small>
+                    </div>
+                    <div id="importPreview" style="display: none;">
+                        <h6>Preview Data:</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>NIS</th>
+                                        <th>Nama</th>
+                                        <th>Kelas</th>
+                                        <th>Password</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="importPreviewTable">
+                                    <!-- Preview data will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary" id="confirmImportBtn" onclick="confirmImportVoters()" disabled>
+                        <i class="fas fa-check me-2"></i>Import Data
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        // Global variables
+        let currentUser = null;
+        let selectedCandidate = null;
+        let importedVoters = [];
+        let settings = {
+            title: 'Pemilihan Ketua & Wakil Ketua OSIS 2024',
+            startTime: new Date().toISOString(),
+            endTime: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+            status: 'active'
+        };
+        
+        // API Base URL
+        const API_BASE = '/.netlify/functions/voting';
+        
+        // Update connection status
+        function updateConnectionStatus(connected) {
+            const statusEl = document.getElementById('connectionStatus');
+            if (connected) {
+                statusEl.className = 'connection-status connected';
+                statusEl.innerHTML = '<i class="fas fa-check-circle me-2"></i>Terhubung ke server';
+            } else {
+                statusEl.className = 'connection-status disconnected';
+                statusEl.innerHTML = '<i class="fas fa-exclamation-triangle me-2"></i>Koneksi terputus';
+            }
+        }
+        
+        // Show/hide loading
+        function showLoading(show) {
+            document.getElementById('loadingSpinner').style.display = show ? 'block' : 'none';
+        }
+        
+        // Login function
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            showLoading(true);
+            
+            try {
+                const response = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    currentUser = result;
+                    showMainApp();
+                    updateConnectionStatus(true);
+                } else {
+                    showNotification(result.error || 'Username atau password salah!', 'danger');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showNotification('Terjadi kesalahan saat login!', 'danger');
+                updateConnectionStatus(false);
+            } finally {
+                showLoading(false);
+            }
+        });
+        
+        // Show main app
+        function showMainApp() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+            document.getElementById('currentUser').textContent = currentUser.name;
+            
+            // Show/hide admin features
+            if (currentUser.role === 'admin') {
+                document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'block');
+            } else {
+                document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+            }
+            
+            // Load dashboard
+            loadPage('dashboard');
+        }
+        
+        // Logout
+        function logout() {
+            currentUser = null;
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('mainApp').style.display = 'none';
+            document.getElementById('loginForm').reset();
+        }
+        
+        // Navigation
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const page = this.getAttribute('data-page');
+                loadPage(page);
+            });
+        });
+        
+        // Sidebar toggle
+        document.getElementById('sidebarToggle').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('show');
+        });
+        
+        // Load page
+        function loadPage(page) {
+            // Update active nav
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            document.querySelector(`[data-page="${page}"]`).classList.add('active');
+            
+            // Show page
+            document.querySelectorAll('.page-content').forEach(p => p.style.display = 'none');
+            document.getElementById(`${page}-page`).style.display = 'block';
+            
+            // Load page content
+            switch(page) {
+                case 'dashboard':
+                    loadDashboard();
+                    break;
+                case 'candidates':
+                    loadCandidates();
+                    break;
+                case 'voters':
+                    loadVoters();
+                    break;
+                case 'admins':
+                    loadAdmins();
+                    break;
+                case 'voting':
+                    loadVoting();
+                    break;
+                case 'results':
+                    loadResults();
+                    break;
+                case 'settings':
+                    loadSettings();
+                    break;
+            }
+            
+            // Close sidebar on mobile
+            if (window.innerWidth < 768) {
+                document.getElementById('sidebar').classList.remove('show');
+            }
+        }
+        
+        // Dashboard functions
+        async function loadDashboard() {
+            try {
+                // Get statistics
+                const [candidatesRes, votersRes, votesRes] = await Promise.all([
+                    fetch(`${API_BASE}/candidates`),
+                    fetch(`${API_BASE}/voters`),
+                    fetch(`${API_BASE}/votes`)
+                ]);
+                
+                const candidates = await candidatesRes.json();
+                const voters = await votersRes.json();
+                const votes = await votesRes.json();
+                
+                // Update statistics
+                document.getElementById('totalCandidates').textContent = candidates.length;
+                document.getElementById('totalVoters').textContent = voters.length;
+                document.getElementById('totalVotes').textContent = votes.length;
+                
+                const percentage = voters.length > 0 ? Math.round((votes.length / voters.length) * 100) : 0;
+                document.getElementById('votingPercentage').textContent = percentage + '%';
+                
+                // Load chart
+                loadResultsChart('resultsChart', candidates, votes);
+                
+                // Start countdown
+                startCountdown();
+                
+                updateConnectionStatus(true);
+            } catch (error) {
+                console.error('Dashboard error:', error);
+                updateConnectionStatus(false);
+            }
+        }
+        
+        function loadResultsChart(canvasId, candidates, votes) {
+            const ctx = document.getElementById(canvasId).getContext('2d');
+            
+            // Count votes per candidate
+            const voteCounts = {};
+            candidates.forEach(candidate => {
+                voteCounts[`${candidate.ketua_name} & ${candidate.wakil_name}`] = 
+                    votes.filter(v => v.candidate_id === candidate.id).length;
+            });
+            
+            // Destroy existing chart if any
+            if (window[canvasId + 'Chart']) {
+                window[canvasId + 'Chart'].destroy();
+            }
+            
+            window[canvasId + 'Chart'] = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(voteCounts),
+                    datasets: [{
+                        label: 'Jumlah Suara',
+                        data: Object.values(voteCounts),
+                        backgroundColor: [
+                            'rgba(67, 97, 238, 0.8)',
+                            'rgba(76, 201, 240, 0.8)',
+                            'rgba(247, 37, 133, 0.8)',
+                            'rgba(181, 23, 158, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(67, 97, 238, 1)',
+                            'rgba(76, 201, 240, 1)',
+                            'rgba(247, 37, 133, 1)',
+                            'rgba(181, 23, 158, 1)'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function startCountdown() {
+            const endTime = new Date(settings.endTime);
+            
+            setInterval(() => {
+                const now = new Date();
+                const diff = endTime - now;
+                
+                if (diff > 0) {
+                    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+                    
+                    document.getElementById('countdown').textContent = 
+                        `${days}d ${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                } else {
+                    document.getElementById('countdown').textContent = 'Waktu Habis';
+                }
+            }, 1000);
+        }
+        
+        // Candidates functions
+        async function loadCandidates() {
+            try {
+                const response = await fetch(`${API_BASE}/candidates`);
+                const candidates = await response.json();
+                
+                const grid = document.getElementById('candidatesGrid');
+                
+                grid.innerHTML = candidates.map(candidate => {
+                    return `
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="candidate-card">
+                                <div class="candidate-photo d-flex">
+                                    <div class="flex-fill d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <div class="flex-fill d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                </div>
+                                <div class="candidate-info">
+                                    <h5 class="mb-1">Pasangan ${candidate.number}</h5>
+                                    <h4 class="mb-2">${candidate.ketua_name} & ${candidate.wakil_name}</h4>
+                                    <p class="text-muted mb-2">${candidate.ketua_class} & ${candidate.wakil_class}</p>
+                                    <div class="mb-3">
+                                        <small class="text-muted">Visi:</small>
+                                        <p class="small mb-2">${candidate.vision}</p>
+                                        <small class="text-muted">Misi:</small>
+                                        <p class="small">${candidate.mission.replace(/\n/g, '<br>')}</p>
+                                    </div>
+                                </div>
+                                <div class="candidate-votes">
+                                    <div>${candidate.vote_count || 0} Suara</div>
+                                </div>
+                                <div class="p-3">
+                                    <button class="btn btn-sm btn-outline-primary me-2" onclick="editCandidate(${candidate.id})">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteCandidate(${candidate.id})">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+                updateConnectionStatus(true);
+            } catch (error) {
+                console.error('Load candidates error:', error);
+                updateConnectionStatus(false);
+            }
+        }
+        
+        async function addCandidate() {
+            const form = document.getElementById('addCandidateForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+            
+            showLoading(true);
+            
+            try {
+                const newCandidate = {
+                    number: parseInt(document.getElementById('candidateNumber').value),
+                    ketua_name: document.getElementById('ketuaName').value,
+                    ketua_class: document.getElementById('ketuaClass').value,
+                    wakil_name: document.getElementById('wakilName').value,
+                    wakil_class: document.getElementById('wakilClass').value,
+                    vision: document.getElementById('candidateVision').value,
+                    mission: document.getElementById('candidateMission').value
+                };
+                
+                const response = await fetch(`${API_BASE}/candidates`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newCandidate)
+                });
+                
+                if (response.ok) {
+                    // Close modal and reset form
+                    bootstrap.Modal.getInstance(document.getElementById('addCandidateModal')).hide();
+                    form.reset();
+                    loadCandidates();
+                    showNotification('Kandidat berhasil ditambahkan!', 'success');
+                } else {
+                    const error = await response.json();
+                    showNotification(error.error || 'Gagal menambahkan kandidat!', 'danger');
+                }
+            } catch (error) {
+                console.error('Add candidate error:', error);
+                showNotification('Terjadi kesalahan!', 'danger');
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        async function deleteCandidate(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus kandidat ini?')) {
+                showLoading(true);
+                
+                try {
+                    const response = await fetch(`${API_BASE}/candidates/${id}`, {
+                        method: 'DELETE'
+                    });
+                    
+                    if (response.ok) {
+                        loadCandidates();
+                        showNotification('Kandidat berhasil dihapus!', 'success');
+                    } else {
+                        const error = await response.json();
+                        showNotification(error.error || 'Gagal menghapus kandidat!', 'danger');
+                    }
+                } catch (error) {
+                    console.error('Delete candidate error:', error);
+                    showNotification('Terjadi kesalahan!', 'danger');
+                } finally {
+                    showLoading(false);
+                }
+            }
+        }
+        
+        // Voters functions
+        async function loadVoters() {
+            try {
+                const response = await fetch(`${API_BASE}/voters`);
+                const voters = await response.json();
+                
+                const table = document.getElementById('votersTable');
+                
+                table.innerHTML = voters.map(voter => `
+                    <tr>
+                        <td>${voter.nis}</td>
+                        <td>${voter.name}</td>
+                        <td>${voter.class}</td>
+                        <td>
+                            <span class="badge ${voter.has_voted ? 'bg-success' : 'bg-warning'}">
+                                ${voter.has_voted ? 'Sudah Voting' : 'Belum Voting'}
+                            </span>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary me-2" onclick="editVoter(${voter.id})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteVoter(${voter.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+                
+                updateConnectionStatus(true);
+            } catch (error) {
+                console.error('Load voters error:', error);
+                updateConnectionStatus(false);
+            }
+        }
+        
+        async function addVoter() {
+            const form = document.getElementById('addVoterForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+            
+            showLoading(true);
+            
+            try {
+                const newVoter = {
+                    nis: document.getElementById('voterNis').value,
+                    name: document.getElementById('voterName').value,
+                    class: document.getElementById('voterClass').value,
+                    password: document.getElementById('voterPassword').value
+                };
+                
+                const response = await fetch(`${API_BASE}/voters`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newVoter)
+                });
+                
+                if (response.ok) {
+                    // Close modal and reset form
+                    bootstrap.Modal.getInstance(document.getElementById('addVoterModal')).hide();
+                    form.reset();
+                    loadVoters();
+                    showNotification('Pemilih berhasil ditambahkan!', 'success');
+                } else {
+                    const error = await response.json();
+                    showNotification(error.error || 'Gagal menambahkan pemilih!', 'danger');
+                }
+            } catch (error) {
+                console.error('Add voter error:', error);
+                showNotification('Terjadi kesalahan!', 'danger');
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        async function deleteVoter(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus pemilih ini?')) {
+                showLoading(true);
+                
+                try {
+                    const response = await fetch(`${API_BASE}/voters/${id}`, {
+                        method: 'DELETE'
+                    });
+                    
+                    if (response.ok) {
+                        loadVoters();
+                        showNotification('Pemilih berhasil dihapus!', 'success');
+                    } else {
+                        const error = await response.json();
+                        showNotification(error.error || 'Gagal menghapus pemilih!', 'danger');
+                    }
+                } catch (error) {
+                    console.error('Delete voter error:', error);
+                    showNotification('Terjadi kesalahan!', 'danger');
+                } finally {
+                    showLoading(false);
+                }
+            }
+        }
+        
+        // Admins functions
+        async function loadAdmins() {
+            try {
+                const response = await fetch(`${API_BASE}/admins`);
+                const admins = await response.json();
+                
+                const grid = document.getElementById('adminsGrid');
+                
+                grid.innerHTML = admins.map(admin => `
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="admin-card">
+                            <div class="admin-info">
+                                <div class="admin-avatar">
+                                    <i class="fas fa-user-shield"></i>
+                                </div>
+                                <div>
+                                    <h5 class="mb-1">${admin.name}</h5>
+                                    <p class="text-muted mb-1">${admin.position}</p>
+                                    <small class="text-muted">Username: ${admin.username}</small>
+                                </div>
+                            </div>
+                            <div class="mt-3 d-flex gap-2">
+                                <button class="btn btn-sm btn-outline-primary flex-fill" onclick="editAdmin(${admin.id})">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger flex-fill" onclick="deleteAdmin(${admin.id})">
+                                    <i class="fas fa-trash"></i> Hapus
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+                updateConnectionStatus(true);
+            } catch (error) {
+                console.error('Load admins error:', error);
+                updateConnectionStatus(false);
+            }
+        }
+        
+        async function addAdmin() {
+            const form = document.getElementById('addAdminForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+            
+            showLoading(true);
+            
+            try {
+                const newAdmin = {
+                    username: document.getElementById('adminUsername').value,
+                    password: document.getElementById('adminPassword').value,
+                    name: document.getElementById('adminName').value,
+                    position: document.getElementById('adminPosition').value
+                };
+                
+                const response = await fetch(`${API_BASE}/admins`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newAdmin)
+                });
+                
+                if (response.ok) {
+                    // Close modal and reset form
+                    bootstrap.Modal.getInstance(document.getElementById('addAdminModal')).hide();
+                    form.reset();
+                    loadAdmins();
+                    showNotification('Admin berhasil ditambahkan!', 'success');
+                } else {
+                    const error = await response.json();
+                    showNotification(error.error || 'Gagal menambahkan admin!', 'danger');
+                }
+            } catch (error) {
+                console.error('Add admin error:', error);
+                showNotification('Terjadi kesalahan!', 'danger');
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        async function deleteAdmin(id) {
+            if (id === 1) {
+                showNotification('Admin utama tidak dapat dihapus!', 'danger');
+                return;
+            }
+            
+            if (confirm('Apakah Anda yakin ingin menghapus admin ini?')) {
+                showLoading(true);
+                
+                try {
+                    const response = await fetch(`${API_BASE}/admins/${id}`, {
+                        method: 'DELETE'
+                    });
+                    
+                    if (response.ok) {
+                        loadAdmins();
+                        showNotification('Admin berhasil dihapus!', 'success');
+                    } else {
+                        const error = await response.json();
+                        showNotification(error.error || 'Gagal menghapus admin!', 'danger');
+                    }
+                } catch (error) {
+                    console.error('Delete admin error:', error);
+                    showNotification('Terjadi kesalahan!', 'danger');
+                } finally {
+                    showLoading(false);
+                }
+            }
+        }
+        
+        // Voting functions
+        async function loadVoting() {
+            try {
+                // Check if user can vote
+                if (currentUser.role === 'voter' && currentUser.has_voted) {
+                    document.getElementById('candidatesList').innerHTML = `
+                        <div class="text-center py-5">
+                            <i class="fas fa-check-circle text-success" style="font-size: 64px;"></i>
+                            <h4 class="mt-3">Anda Sudah Melakukan Voting</h4>
+                            <p class="text-muted">Terima kasih telah berpartisipasi dalam pemilihan OSIS</p>
+                        </div>
+                    `;
+                    document.getElementById('submitVoteBtn').style.display = 'none';
+                    return;
+                }
+                
+                // Check if election is active
+                if (settings.status !== 'active') {
+                    document.getElementById('candidatesList').innerHTML = `
+                        <div class="text-center py-5">
+                            <i class="fas fa-clock text-warning" style="font-size: 64px;"></i>
+                            <h4 class="mt-3">Pemilihan Belum Dimulai</h4>
+                            <p class="text-muted">Silakan tunggu hingga waktu pemilihan dimulai</p>
+                        </div>
+                    `;
+                    document.getElementById('submitVoteBtn').style.display = 'none';
+                    return;
+                }
+                
+                // Load candidates
+                const response = await fetch(`${API_BASE}/candidates`);
+                const candidates = await response.json();
+                
+                const container = document.getElementById('candidatesList');
+                container.innerHTML = candidates.map(candidate => `
+                    <div class="candidate-option" onclick="selectCandidate(${candidate.id})" data-candidate-id="${candidate.id}">
+                        <div class="d-flex align-items-center">
+                            <div class="me-3 d-flex">
+                                <div style="width: 40px; height: 40px; border-radius: 50%; overflow: hidden; margin-right: 5px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center;">
+                                    <span style="color: white; font-weight: bold; font-size: 12px;">${candidate.ketua_name.charAt(0)}</span>
+                                </div>
+                                <div style="width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: linear-gradient(135deg, #764ba2 0%, #667eea 100%); display: flex; align-items: center; justify-content: center;">
+                                    <span style="color: white; font-weight: bold; font-size: 12px;">${candidate.wakil_name.charAt(0)}</span>
+                                </div>
+                            </div>
+                            <div>
+                                <h5 class="mb-1">Pasangan ${candidate.number}</h5>
+                                <p class="text-muted mb-0">${candidate.ketua_name} & ${candidate.wakil_name}</p>
+                                <small class="text-muted">${candidate.ketua_class} & ${candidate.wakil_class}</small>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+                updateConnectionStatus(true);
+            } catch (error) {
+                console.error('Load voting error:', error);
+                updateConnectionStatus(false);
+            }
+        }
+        
+        function selectCandidate(candidateId) {
+            // Remove previous selection
+            document.querySelectorAll('.candidate-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            
+            // Add selection to clicked candidate
+            document.querySelector(`[data-candidate-id="${candidateId}"]`).classList.add('selected');
+            selectedCandidate = candidateId;
+            
+            // Enable submit button
+            document.getElementById('submitVoteBtn').disabled = false;
+        }
+        
+        async function submitVote() {
+            if (!selectedCandidate) {
+                showNotification('Silakan pilih kandidat terlebih dahulu!', 'warning');
+                return;
+            }
+            
+            showLoading(true);
+            
+            try {
+                const response = await fetch(`${API_BASE}/vote`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        voterId: currentUser.id,
+                        candidateId: selectedCandidate
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    // Get candidate name for success message
+                    const candidatesRes = await fetch(`${API_BASE}/candidates`);
+                    const candidates = await candidatesRes.json();
+                    const candidate = candidates.find(c => c.id === selectedCandidate);
+                    
+                    // Show success
+                    document.getElementById('candidatesList').innerHTML = `
+                        <div class="text-center py-5 success-animation">
+                            <i class="fas fa-check-circle text-success" style="font-size: 64px;"></i>
+                            <h4 class="mt-3">Terima Kasih!</h4>
+                            <p class="text-muted">Suara Anda telah berhasil direkam</p>
+                            <p class="mb-0">Anda memilih: <strong>${candidate.ketua_name} & ${candidate.wakil_name}</strong></p>
+                        </div>
+                    `;
+                    document.getElementById('submitVoteBtn').style.display = 'none';
+                    
+                    showNotification('Voting berhasil!', 'success');
+                } else {
+                    showNotification(result.error || 'Gagal melakukan voting!', 'danger');
+                }
+            } catch (error) {
+                console.error('Vote error:', error);
+                showNotification('Terjadi kesalahan!', 'danger');
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        // Results functions
+        async function loadResults() {
+            try {
+                const [candidatesRes, votersRes, votesRes] = await Promise.all([
+                    fetch(`${API_BASE}/candidates`),
+                    fetch(`${API_BASE}/voters`),
+                    fetch(`${API_BASE}/results`)
+                ]);
+                
+                const candidates = await candidatesRes.json();
+                const voters = await votersRes.json();
+                const results = await votesRes.json();
+                
+                // Update statistics
+                document.getElementById('resultsTotalVotes').textContent = votesRes.json().length;
+                document.getElementById('resultsTotalVoters').textContent = voters.length;
+                
+                const percentage = voters.length > 0 ? Math.round((results.length / voters.length) * 100) : 0;
+                document.getElementById('resultsParticipation').textContent = percentage + '%';
+                
+                // Load chart
+                loadResultsChart('finalResultsChart', candidates, results);
+                
+                // Load detailed results
+                const container = document.getElementById('candidatesResults');
+                container.innerHTML = results.map((result, index) => `
+                    <div class="col-md-6 mb-3">
+                        <div class="candidate-card">
+                            <div class="d-flex align-items-center p-3">
+                                <div class="me-3 d-flex">
+                                    <div style="width: 40px; height: 40px; border-radius: 50%; overflow: hidden; margin-right: 5px; background: ${index === 0 ? 'linear-gradient(135deg, #ffd700, #ffed4e)' : 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'}; display: flex; align-items: center; justify-content: center;">
+                                        ${index === 0 ? '<i class="fas fa-crown" style="color: white; font-size: 16px;"></i>' : `<span style="color: white; font-weight: bold; font-size: 12px;">${result.ketua_name.charAt(0)}</span>`}
+                                    </div>
+                                    <div style="width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: ${index === 0 ? 'linear-gradient(135deg, #ffed4e, #ffd700)' : 'linear-gradient(135deg, #764ba2 0%, #667eea 100%)'}; display: flex; align-items: center; justify-content: center;">
+                                        ${index === 0 ? '<i class="fas fa-crown" style="color: white; font-size: 16px;"></i>' : `<span style="color: white; font-weight: bold; font-size: 12px;">${result.wakil_name.charAt(0)}</span>`}
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h5 class="mb-1">Pasangan ${result.number}</h5>
+                                    <p class="text-muted mb-2">${result.ketua_name} & ${result.wakil_name}</p>
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1">
+                                            <div class="vote-progress">
+                                                <div class="vote-progress-bar" style="width: ${result.percentage}%"></div>
+                                            </div>
+                                        </div>
+                                        <div class="ms-3 text-end">
+                                            <strong>${result.total_votes} suara</strong>
+                                            <br>
+                                            <small class="text-muted">${result.percentage}%</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+                updateConnectionStatus(true);
+            } catch (error) {
+                console.error('Load results error:', error);
+                updateConnectionStatus(false);
+            }
+        }
+        
+        // Settings functions
+        function loadSettings() {
+            document.getElementById('electionTitle').value = settings.title;
+            document.getElementById('startTime').value = new Date(settings.startTime).toISOString().slice(0, 16);
+            document.getElementById('endTime').value = new Date(settings.endTime).toISOString().slice(0, 16);
+            document.getElementById('electionStatus').value = settings.status;
+        }
+        
+        document.getElementById('settingsForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            settings = {
+                title: document.getElementById('electionTitle').value,
+                startTime: new Date(document.getElementById('startTime').value).toISOString(),
+                endTime: new Date(document.getElementById('endTime').value).toISOString(),
+                status: document.getElementById('electionStatus').value
+            };
+            
+            showNotification('Pengaturan berhasil disimpan!', 'success');
+        });
+        
+        // Utility functions
+        function showNotification(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+        
+        function showProfile() {
+            showNotification('Fitur profil akan segera tersedia', 'info');
+        }
+        
+        // Excel import functions
+        function downloadVoterTemplate() {
+            const templateData = [
+                { NIS: '12345', Nama: 'Contoh Nama', Kelas: 'XII IPA 1', Password: 'password123' },
+                { NIS: '12346', Nama: 'Contoh Nama 2', Kelas: 'XII IPS 1', Password: 'password456' }
+            ];
+            
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.json_to_sheet(templateData);
+            XLSX.utils.book_append_sheet(wb, ws, "Template Pemilih");
+            XLSX.writeFile(wb, "template_pemilih.xlsx");
+            
+            showNotification('Template berhasil diunduh!', 'success');
+        }
+        
+        document.getElementById('votersExcelFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                try {
+                    const data = new Uint8Array(event.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet);
+                    
+                    if (jsonData.length > 0 && 
+                        jsonData[0].hasOwnProperty('NIS') && 
+                        jsonData[0].hasOwnProperty('Nama') && 
+                        jsonData[0].hasOwnProperty('Kelas') && 
+                        jsonData[0].hasOwnProperty('Password')) {
+                        
+                        importedVoters = jsonData.map(row => ({
+                            nis: row.NIS.toString(),
+                            name: row.Nama.toString(),
+                            class: row.Kelas.toString(),
+                            password: row.Password.toString()
+                        }));
+                        
+                        showImportPreview();
+                        document.getElementById('confirmImportBtn').disabled = false;
+                    } else {
+                        showNotification('Format file tidak valid! Pastikan file memiliki kolom: NIS, Nama, Kelas, Password', 'danger');
+                    }
+                } catch (error) {
+                    showNotification('Error membaca file: ' + error.message, 'danger');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        });
+        
+        function showImportPreview() {
+            const previewTable = document.getElementById('importPreviewTable');
+            const previewDiv = document.getElementById('importPreview');
+            
+            const previewData = importedVoters.slice(0, 5);
+            
+            previewTable.innerHTML = previewData.map(voter => `
+                <tr>
+                    <td>${voter.nis}</td>
+                    <td>${voter.name}</td>
+                    <td>${voter.class}</td>
+                    <td>${voter.password}</td>
+                </tr>
+            `).join('');
+            
+            if (importedVoters.length > 5) {
+                previewTable.innerHTML += `
+                    <tr>
+                        <td colspan="4" class="text-center text-muted">
+                            ... dan ${importedVoters.length - 5} data lainnya
+                        </td>
+                    </tr>
+                `;
+            }
+            
+            previewDiv.style.display = 'block';
+        }
+        
+        async function confirmImportVoters() {
+            if (importedVoters.length === 0) return;
+            
+            showLoading(true);
+            
+            try {
+                // Import voters one by one
+                for (const voter of importedVoters) {
+                    const response = await fetch(`${API_BASE}/voters`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(voter)
+                    });
+                    
+                    if (!response.ok) {
+                        const error = await response.json();
+                        console.error('Import error:', error);
+                    }
+                }
+                
+                // Close modal and reset
+                bootstrap.Modal.getInstance(document.getElementById('importVotersModal')).hide();
+                document.getElementById('importPreview').style.display = 'none';
+                document.getElementById('votersExcelFile').value = '';
+                document.getElementById('confirmImportBtn').disabled = true;
+                importedVoters = [];
+                
+                loadVoters();
+                showNotification(`${importedVoters.length} pemilih berhasil diimport!`, 'success');
+            } catch (error) {
+                console.error('Import voters error:', error);
+                showNotification('Terjadi kesalahan!', 'danger');
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        async function resetVotes() {
+            if (confirm('Apakah Anda yakin ingin mereset semua suara?')) {
+                showLoading(true);
+                
+                try {
+                    const response = await fetch(`${API_BASE}/reset-votes`, {
+                        method: 'POST'
+                    });
+                    
+                    if (response.ok) {
+                        loadDashboard();
+                        showNotification('Suara berhasil direset!', 'success');
+                    } else {
+                        const error = await response.json();
+                        showNotification(error.error || 'Gagal mereset suara!', 'danger');
+                    }
+                } catch (error) {
+                    console.error('Reset votes error:', error);
+                    showNotification('Terjadi kesalahan!', 'danger');
+                } finally {
+                    showLoading(false);
+                }
+            }
+        }
+        
+        async function exportResults() {
+            try {
+                const response = await fetch(`${API_BASE}/results`);
+                const results = await response.json();
+                
+                const csvData = results.map(result => ({
+                    'Nomor Urut': result.number,
+                    'Ketua': result.ketua_name,
+                    'Wakil': result.wakil_name,
+                    'Kelas Ketua': result.ketua_class,
+                    'Kelas Wakil': result.wakil_class,
+                    'Jumlah Suara': result.total_votes,
+                    'Persentase': result.percentage + '%'
+                }));
+                
+                const csv = convertToCSV(csvData);
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `hasil_voting_${new Date().toISOString().split('T')[0]}.csv`;
+                a.click();
+                
+                showNotification('Hasil berhasil diexport!', 'success');
+            } catch (error) {
+                console.error('Export results error:', error);
+                showNotification('Terjadi kesalahan!', 'danger');
+            }
+        }
+        
+        function convertToCSV(data) {
+            const headers = Object.keys(data[0]);
+            const csvContent = [
+                headers.join(','),
+                ...data.map(row => headers.map(header => `"${row[header]}"`).join(','))
+            ].join('\n');
+            return csvContent;
+        }
+        
+        async function resetAllData() {
+            if (confirm('PERINGATAN: Ini akan menghapus SEMUA data termasuk kandidat, pemilih, dan suara. Lanjutkan?')) {
+                if (confirm('Anda yakin? Tindakan ini tidak dapat dibatalkan!')) {
+                    showLoading(true);
+                    
+                    try {
+                        const response = await fetch(`${API_BASE}/reset-all`, {
+                            method: 'POST'
+                        });
+                        
+                        if (response.ok) {
+                            loadPage('dashboard');
+                            showNotification('Semua data telah direset!', 'success');
+                        } else {
+                            const error = await response.json();
+                            showNotification(error.error || 'Gagal mereset data!', 'danger');
+                        }
+                    } catch (error) {
+                        console.error('Reset all data error:', error);
+                        showNotification('Terjadi kesalahan!', 'danger');
+                    } finally {
+                        showLoading(false);
+                    }
+                }
+            }
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('E-Voting OSIS initialized');
+        });
+    </script>
+</body>
+</html>
